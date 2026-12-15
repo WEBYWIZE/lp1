@@ -1,0 +1,6 @@
+{
+  "name": "SCALYZE — Meeting Registration & Calendar Sync",
+  "description": "Register for the SCALYZE Live Strategy Meeting with name, email, and company details, check live availability, and sync directly to Google Calendar or export an .ics invite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
