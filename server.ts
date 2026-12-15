@@ -5,20 +5,20 @@ import { fileURLToPath } from 'url';
 import express, { Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import {
-  buildCorsHeaders,
-  getPublicPayuConfigResponse,
-  initiatePayuOrder,
-  lookupVerifiedPayuTransaction,
-  processPayuFailureCallback,
-  processPayuSuccessCallback,
-  RequestHeaderLookup,
-} from './lib/payuCore';
+  createPayuInitiation,
+  getCorsHeaders,
+  getPayuPublicStatus,
+  handlePayuFailureCallback,
+  handlePayuSuccessCallback,
+  HeaderReader,
+  verifyPayuTransactionStatus,
+} from './server/payu';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 
-function toHeaderLookup(req: Request): RequestHeaderLookup {
+function readExpressHeaders(req: Request): HeaderReader {
   return {
     get(name: string): string | undefined {
       return req.get(name) || undefined;
@@ -26,8 +26,8 @@ function toHeaderLookup(req: Request): RequestHeaderLookup {
   };
 }
 
-function applyCorsHeaders(req: Request, res: Response) {
-  const cors = buildCorsHeaders(toHeaderLookup(req));
+function setCors(req: Request, res: Response) {
+  const cors = getCorsHeaders(readExpressHeaders(req));
   for (const [k, v] of Object.entries(cors)) {
     res.setHeader(k, v);
   }
@@ -41,23 +41,22 @@ async function startServer() {
   app.use(express.urlencoded({ extended: false, limit: '64kb' }));
 
   app.options('/api/payu/*', (req: Request, res: Response) => {
-    applyCorsHeaders(req, res);
+    setCors(req, res);
     res.status(204).end();
   });
 
   app.get('/api/payu/config', (req: Request, res: Response) => {
-    applyCorsHeaders(req, res);
-    res.json(getPublicPayuConfigResponse());
+    setCors(req, res);
+    res.json(getPayuPublicStatus());
   });
 
   app.post('/api/payu/initiate', (req: Request, res: Response) => {
-    applyCorsHeaders(req, res);
+    setCors(req, res);
     const body =
       req.body && typeof req.body === 'object'
         ? (req.body as Record<string, unknown>)
         : {};
-    const result = initiatePayuOrder(body, toHeaderLookup(req));
-
+    const result = createPayuInitiation(body, readExpressHeaders(req));
     if (!result.ok) {
       res
         .status(result.status)
@@ -68,7 +67,6 @@ async function startServer() {
         );
       return;
     }
-
     res.json(result.data);
   });
 
@@ -77,7 +75,7 @@ async function startServer() {
       req.body && typeof req.body === 'object'
         ? (req.body as Record<string, unknown>)
         : {};
-    const { redirectPath } = await processPayuSuccessCallback(body);
+    const redirectPath = await handlePayuSuccessCallback(body);
     res.setHeader('Cache-Control', 'no-store');
     res.redirect(303, redirectPath);
   });
@@ -92,7 +90,7 @@ async function startServer() {
       req.body && typeof req.body === 'object'
         ? (req.body as Record<string, unknown>)
         : {};
-    const { redirectPath } = processPayuFailureCallback(body);
+    const redirectPath = handlePayuFailureCallback(body);
     res.setHeader('Cache-Control', 'no-store');
     res.redirect(303, redirectPath);
   });
@@ -103,19 +101,17 @@ async function startServer() {
   });
 
   app.get('/api/payu/transaction/:txnid', async (req: Request, res: Response) => {
-    applyCorsHeaders(req, res);
+    setCors(req, res);
     const token =
       typeof req.query.token === 'string' ? req.query.token : undefined;
-    const result = await lookupVerifiedPayuTransaction(
+    const result = await verifyPayuTransactionStatus(
       req.params.txnid || '',
       token
     );
-
     if (!result.ok) {
       res.status(result.status).json({ error: result.error });
       return;
     }
-
     res.json(result.data);
   });
 

@@ -3,10 +3,10 @@ import { motion, MotionConfig } from 'motion/react';
 import { ArrowRight, CheckCircle2, Laptop } from 'lucide-react';
 import { PaidCandidateRecord, PaymentGatewayConfig } from './types';
 import {
-  fetchPayuConfig,
-  fetchVerifiedPayuTransaction,
-  initiatePayuPayment,
-} from './lib/payuCheckout';
+  getPayuConfig,
+  startPayuCheckout,
+  verifyPayuPayment,
+} from './lib/payu';
 import { ScalyzeLogo } from './components/ScalyzeLogo';
 import { RegistrationCard } from './components/RegistrationCard';
 import { LandingSections } from './components/LandingSections';
@@ -32,7 +32,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    fetchPayuConfig()
+    getPayuConfig()
       .then((cfg) => {
         if (active) setGatewayConfig(cfg);
       })
@@ -44,7 +44,7 @@ export default function App() {
     };
   }, []);
 
-  // Verify PayU return callback strictly against server-side verification endpoint
+  // Verify PayU return callback strictly against the server
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const txnid = params.get('payu_txnid');
@@ -77,12 +77,11 @@ export default function App() {
     }
 
     if (txnid) {
-      // Prevent duplicate confirmation calls for the same transaction ID
       if (handledTxRef.current === txnid) return;
       handledTxRef.current = txnid;
 
       setPaymentPhase('verifying');
-      fetchVerifiedPayuTransaction(txnid, token)
+      verifyPayuPayment(txnid, token)
         .then((result) => {
           if (result.status === 'verified_paid' && result.registration) {
             setActiveRegistration((prev) =>
@@ -142,7 +141,14 @@ export default function App() {
     setPaymentPhase('redirecting');
 
     try {
-      await initiatePayuPayment(formData);
+      const { openedInNewTab } = await startPayuCheckout(formData);
+      if (openedInNewTab) {
+        setStatusMessage(
+          'PayU checkout opened in a new tab. Complete your ₹27 payment there.'
+        );
+        setPaymentPhase('idle');
+        submittingRef.current = false;
+      }
     } catch (err: unknown) {
       const msg =
         err instanceof Error
@@ -160,10 +166,8 @@ export default function App() {
         id="top"
         className="min-h-screen bg-[#FAF8FF] text-[#121224] relative overflow-x-clip flex flex-col justify-between"
       >
-        {/* Live Animated Aurora, Silk Ribbons & Interactive Particle Network */}
         <LiveBackground />
 
-        {/* Crisp Mobile-Sticky / Desktop-Clean Single-Row Header (60px on mobile <= 10% viewport) */}
         <header className="sticky top-0 z-30 bg-[#FAF8FF]/92 backdrop-blur-md border-b border-[#EFE8FF]/80 lg:static lg:bg-transparent lg:backdrop-blur-none lg:border-b-0">
           <motion.div
             initial={{ opacity: 0, y: -12 }}
@@ -210,7 +214,6 @@ export default function App() {
           </motion.div>
         </header>
 
-        {/* Focused One-Page Main Content */}
         <main className="relative z-10 flex-1 flex flex-col justify-center">
           <section className="pt-5 pb-6 sm:pt-6 sm:pb-10">
             <div className="max-w-[1100px] mx-auto px-4 sm:px-8">
@@ -236,7 +239,6 @@ export default function App() {
               )}
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
-                {/* Left Column */}
                 <div className="lg:col-span-7 space-y-4 sm:space-y-5 text-center lg:text-left">
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
@@ -288,9 +290,7 @@ export default function App() {
                     .
                   </motion.p>
 
-                  {/* 3 Crisp Animated Feature Cards (Mobile-Tuned Compact Proportions) */}
                   <div className="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-[520px] mx-auto lg:mx-0 pt-0.5 sm:pt-1">
-                    {/* Meta Ads */}
                     <motion.div
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -321,7 +321,6 @@ export default function App() {
                       </div>
                     </motion.div>
 
-                    {/* Claude AI */}
                     <motion.div
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -355,7 +354,6 @@ export default function App() {
                       </div>
                     </motion.div>
 
-                    {/* Get Hired */}
                     <motion.div
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -374,7 +372,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Right Column: Tall Animated White ₹27 Registration Card */}
                 <div className="lg:col-span-5">
                   <RegistrationCard
                     gatewayConfig={gatewayConfig}
@@ -393,7 +390,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* Compact One-Page Deliverables Box + Bottom Trust Bar */}
           <LandingSections />
         </main>
       </div>
