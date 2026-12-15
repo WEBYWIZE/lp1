@@ -1,0 +1,44 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Route PayU backend API endpoints to Netlify Functions
+[[redirects]]
+  from = "/api/payu/config"
+  to = "/.netlify/functions/payu-config"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/payu/initiate"
+  to = "/.netlify/functions/payu-initiate"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/payu/callback/success"
+  to = "/.netlify/functions/payu-callback-success"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/payu/callback/failure"
+  to = "/.netlify/functions/payu-callback-failure"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/payu/transaction/*"
+  to = "/.netlify/functions/payu-transaction/:splat"
+  status = 200
+  force = true
+
+# SPA fallback for client-side routing
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

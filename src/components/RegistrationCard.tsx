@@ -263,7 +263,7 @@ export function RegistrationCard({
             <code className="font-mono font-semibold">PAYU_MERCHANT_KEY</code>{' '}
             and{' '}
             <code className="font-mono font-semibold">PAYU_MERCHANT_SALT</code>{' '}
-            in Settings → Secrets to collect ₹27 payments directly.
+            in your environment variables to collect ₹27 payments directly.
           </span>
         </div>
       )}

@@ -16,6 +16,8 @@ const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export default function App() {
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const submittingRef = useRef(false);
+  const handledTxRef = useRef<string | null>(null);
 
   const [gatewayConfig, setGatewayConfig] =
     useState<PaymentGatewayConfig | null>(null);
@@ -42,10 +44,11 @@ export default function App() {
     };
   }, []);
 
-  // Verify PayU return callback strictly against server-side transaction record
+  // Verify PayU return callback strictly against server-side verification endpoint
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const txnid = params.get('payu_txnid');
+    const token = params.get('payu_token');
     const payuErr = params.get('payu_error');
 
     if (!txnid && !payuErr) return;
@@ -53,20 +56,40 @@ export default function App() {
     window.history.replaceState({}, '', window.location.pathname);
 
     if (payuErr) {
-      setPaymentError(
-        payuErr === 'payment_cancelled'
-          ? 'Payment was cancelled on PayU. You can retry anytime.'
-          : 'PayU callback could not be verified. Please try again.'
-      );
+      if (payuErr === 'payment_cancelled') {
+        setPaymentError(
+          'Payment was cancelled on PayU. You can retry anytime.'
+        );
+      } else if (payuErr === 'payment_failed') {
+        setPaymentError(
+          'PayU payment did not succeed. Please retry with UPI, Card, or Netbanking.'
+        );
+      } else if (payuErr === 'verification_failed') {
+        setPaymentError(
+          'PayU payment could not be verified by the server. If money was deducted, it will be auto-refunded or contact support with your transaction ID.'
+        );
+      } else {
+        setPaymentError(
+          'PayU callback could not be verified. Please try again.'
+        );
+      }
       return;
     }
 
     if (txnid) {
+      // Prevent duplicate confirmation calls for the same transaction ID
+      if (handledTxRef.current === txnid) return;
+      handledTxRef.current = txnid;
+
       setPaymentPhase('verifying');
-      fetchVerifiedPayuTransaction(txnid)
+      fetchVerifiedPayuTransaction(txnid, token)
         .then((result) => {
           if (result.status === 'verified_paid' && result.registration) {
-            setActiveRegistration(result.registration);
+            setActiveRegistration((prev) =>
+              prev && prev.txnid === result.registration?.txnid
+                ? prev
+                : result.registration
+            );
             setStatusMessage(
               `PayU payment verified (₹${result.registration.amountInr}) — Welcome ${result.registration.name}!`
             );
@@ -112,6 +135,8 @@ export default function App() {
     phone: string;
     hasLaptop: boolean;
   }) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPaymentError(null);
     setStatusMessage(null);
     setPaymentPhase('redirecting');
@@ -125,6 +150,7 @@ export default function App() {
           : 'Unable to start PayU payment. Please try again.';
       setPaymentError(msg);
       setPaymentPhase('idle');
+      submittingRef.current = false;
     }
   };
 

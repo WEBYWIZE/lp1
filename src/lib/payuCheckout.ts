@@ -1,7 +1,11 @@
 import { PaidCandidateRecord, PaymentGatewayConfig } from '../types';
 
 export async function fetchPayuConfig(): Promise<PaymentGatewayConfig> {
-  const res = await fetch('/api/payu/config');
+  const res = await fetch('/api/payu/config', {
+    method: 'GET',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+  });
   if (!res.ok) {
     throw new Error('Unable to load PayU gateway status.');
   }
@@ -27,7 +31,11 @@ export async function initiatePayuPayment({
 }: PayuInitiateInput): Promise<void> {
   const res = await fetch('/api/payu/initiate', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
     body: JSON.stringify({
       name,
       email,
@@ -81,10 +89,17 @@ export interface PayuTransactionLookupResult {
 }
 
 export async function fetchVerifiedPayuTransaction(
-  txnid: string
+  txnid: string,
+  token?: string | null
 ): Promise<PayuTransactionLookupResult> {
+  const query = token ? `?token=${encodeURIComponent(token)}` : '';
   const res = await fetch(
-    `/api/payu/transaction/${encodeURIComponent(txnid)}`
+    `/api/payu/transaction/${encodeURIComponent(txnid)}${query}`,
+    {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    }
   );
   const data = (await res.json().catch(() => ({}))) as
     | PayuTransactionLookupResult
