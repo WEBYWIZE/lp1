@@ -1,7 +1,5 @@
 export interface PaymentGatewayConfig {
   configured: boolean;
-  hasMerchantKey?: boolean;
-  hasMerchantSalt?: boolean;
   gateway: 'payu';
   env: 'live' | 'test';
   amountInr: number;

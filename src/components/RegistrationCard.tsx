@@ -259,36 +259,11 @@ export function RegistrationCard({
         >
           <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
           <span>
-            PayU checkout is waiting for server credentials
-            {gatewayConfig.hasMerchantKey === false &&
-            gatewayConfig.hasMerchantSalt === true ? (
-              <>
-                —missing{' '}
-                <code className="font-mono font-semibold">
-                  PAYU_MERCHANT_KEY
-                </code>
-              </>
-            ) : gatewayConfig.hasMerchantKey === true &&
-              gatewayConfig.hasMerchantSalt === false ? (
-              <>
-                —missing{' '}
-                <code className="font-mono font-semibold">
-                  PAYU_MERCHANT_SALT
-                </code>
-              </>
-            ) : (
-              <>
-                —add{' '}
-                <code className="font-mono font-semibold">
-                  PAYU_MERCHANT_KEY
-                </code>{' '}
-                and{' '}
-                <code className="font-mono font-semibold">
-                  PAYU_MERCHANT_SALT
-                </code>
-              </>
-            )}{' '}
-            in your server environment variables and redeploy.
+            PayU checkout is ready—add{' '}
+            <code className="font-mono font-semibold">PAYU_MERCHANT_KEY</code>{' '}
+            and{' '}
+            <code className="font-mono font-semibold">PAYU_MERCHANT_SALT</code>{' '}
+            in Settings → Secrets to collect ₹27 payments directly.
           </span>
         </div>
       )}
@@ -304,6 +279,7 @@ export function RegistrationCard({
       )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3 sm:space-y-3.5">
+        {/* Full Name (16px on mobile prevents iOS Safari auto-zoom on focus) */}
         <div>
           <label htmlFor="reg-name" className="sr-only">
             Your Full Name
@@ -336,6 +312,7 @@ export function RegistrationCard({
           )}
         </div>
 
+        {/* WhatsApp / Mobile Number */}
         <div>
           <label htmlFor="reg-phone" className="sr-only">
             WhatsApp Number
@@ -368,6 +345,7 @@ export function RegistrationCard({
           )}
         </div>
 
+        {/* Email */}
         <div>
           <label htmlFor="reg-email" className="sr-only">
             Your Email
@@ -399,6 +377,7 @@ export function RegistrationCard({
           )}
         </div>
 
+        {/* Laptop Confirmation */}
         <div>
           <label className="flex items-start gap-2.5 rounded-xl bg-[#FAF8FF] border border-[#EAE2FF] px-3.5 py-3 cursor-pointer select-none">
             <input
@@ -422,6 +401,7 @@ export function RegistrationCard({
           )}
         </div>
 
+        {/* PayU Payment Methods */}
         <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
           <CreditCard className="h-3.5 w-3.5 text-[#6D1DF2] shrink-0" />
           <span>UPI (GPay, PhonePe, Paytm)</span>
@@ -431,6 +411,7 @@ export function RegistrationCard({
           <span>Netbanking</span>
         </div>
 
+        {/* Animated CTA Button (50px mobile tap target) */}
         <motion.button
           type="submit"
           disabled={isBusy}
@@ -446,6 +427,7 @@ export function RegistrationCard({
           {!isBusy ? <ArrowRight className="h-4 w-4 shrink-0" /> : null}
         </motion.button>
 
+        {/* Trust Line */}
         <div className="pt-1 flex items-center justify-center gap-1.5 text-xs text-slate-600">
           <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
           <span>Secured by PayU</span>
