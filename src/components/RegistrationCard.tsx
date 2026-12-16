@@ -259,14 +259,51 @@ export function RegistrationCard({
         >
           <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
           <span>
-            PayU checkout is ready—add{' '}
-            <code className="font-mono font-semibold">PAYU_MERCHANT_KEY</code>{' '}
-            and{' '}
-            <code className="font-mono font-semibold">PAYU_MERCHANT_SALT</code>{' '}
-            in Settings → Secrets to collect ₹27 payments directly.
+            PayU checkout is waiting for server credentials
+            {gatewayConfig.hasMerchantKey === false &&
+            gatewayConfig.hasMerchantSalt === true ? (
+              <>
+                —missing{' '}
+                <code className="font-mono font-semibold">
+                  PAYU_MERCHANT_KEY
+                </code>
+              </>
+            ) : gatewayConfig.hasMerchantKey === true &&
+              gatewayConfig.hasMerchantSalt === false ? (
+              <>
+                —missing{' '}
+                <code className="font-mono font-semibold">
+                  PAYU_MERCHANT_SALT
+                </code>
+              </>
+            ) : (
+              <>
+                —add{' '}
+                <code className="font-mono font-semibold">
+                  PAYU_MERCHANT_KEY
+                </code>{' '}
+                and{' '}
+                <code className="font-mono font-semibold">
+                  PAYU_MERCHANT_SALT
+                </code>
+              </>
+            )}{' '}
+            in your server / Vercel environment variables and redeploy.
           </span>
         </div>
       )}
+
+      {gatewayConfig &&
+        gatewayConfig.configured &&
+        gatewayConfig.credentialCheck?.credentialsMatch === false && (
+          <div
+            role="note"
+            className="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-[11.5px] sm:text-xs text-amber-900 leading-relaxed flex items-start gap-2"
+          >
+            <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+            <span>{gatewayConfig.credentialCheck.reason}</span>
+          </div>
+        )}
 
       {paymentError && (
         <div

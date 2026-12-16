@@ -1,9 +1,16 @@
 export interface PaymentGatewayConfig {
   configured: boolean;
+  hasMerchantKey?: boolean;
+  hasMerchantSalt?: boolean;
   gateway: 'payu';
   env: 'live' | 'test';
   amountInr: number;
   currency: string;
+  credentialCheck?: {
+    reachable: boolean;
+    credentialsMatch: boolean | null;
+    reason: string;
+  };
 }
 
 export interface PaidCandidateRecord {
