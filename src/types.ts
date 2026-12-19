@@ -11,6 +11,23 @@ export interface PaymentGatewayConfig {
     credentialsMatch: boolean | null;
     reason: string;
   };
+  supabaseConfigured?: boolean;
+  metaCapiConfigured?: boolean;
+  supabaseCheck?: {
+    reachable: boolean;
+    tableReady: boolean;
+    rpcReady: boolean;
+    httpStatus: number | null;
+  };
+  metaCapiCheck?: {
+    reachable: boolean;
+    tokenValid: boolean;
+    httpStatus: number | null;
+    pixelIdMatches?: boolean;
+    errorCode?: number | null;
+    errorType?: string | null;
+    errorHint?: string | null;
+  };
 }
 
 export interface PaidCandidateRecord {
@@ -28,4 +45,7 @@ export interface PaidCandidateRecord {
   programTitle: string;
   accessUrl: string;
   paidAt: string;
+  eventId?: string;
+  verified?: boolean;
+  capiStatus?: 'not_sent' | 'claiming' | 'sent' | 'failed';
 }

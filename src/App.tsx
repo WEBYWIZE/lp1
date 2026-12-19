@@ -9,6 +9,7 @@ import {
 } from './lib/payuCheckout';
 import {
   trackInitiateCheckout,
+  trackVerifiedPurchase,
   trackViewContent,
 } from './lib/metaPixel';
 import { ScalyzeLogo } from './components/ScalyzeLogo';
@@ -95,14 +96,21 @@ export default function App() {
       fetchVerifiedPayuTransaction(txnid, token)
         .then((result) => {
           if (result.status === 'verified_paid' && result.registration) {
+            const reg = result.registration;
             setActiveRegistration((prev) =>
-              prev && prev.txnid === result.registration?.txnid
-                ? prev
-                : result.registration
+              prev && prev.txnid === reg.txnid ? prev : reg
             );
             setStatusMessage(
-              `PayU payment verified (₹${result.registration.amountInr}) — Welcome ${result.registration.name}!`
+              `PayU payment verified (₹${reg.amountInr}) — Welcome ${reg.name}!`
             );
+            if (reg.verified === true && reg.eventId) {
+              trackVerifiedPurchase({
+                txnid: reg.txnid,
+                eventId: reg.eventId,
+                value: reg.amountInr,
+                currency: reg.currency,
+              });
+            }
           } else {
             setPaymentError(
               result.errorMessage ||

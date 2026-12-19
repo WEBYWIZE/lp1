@@ -1,4 +1,5 @@
 import { PaidCandidateRecord, PaymentGatewayConfig } from '../types';
+import { getMetaBrowserIdentifiers } from './metaPixel';
 
 function isInsideIframe(): boolean {
   try {
@@ -37,6 +38,7 @@ export async function initiatePayuPayment({
   phone,
   hasLaptop,
 }: PayuInitiateInput): Promise<{ openedInNewTab: boolean }> {
+  const metaCtx = getMetaBrowserIdentifiers();
   const res = await fetch('/api/payu/initiate', {
     method: 'POST',
     cache: 'no-store',
@@ -49,6 +51,9 @@ export async function initiatePayuPayment({
       email,
       phone,
       hasLaptop,
+      fbp: metaCtx.fbp,
+      fbc: metaCtx.fbc,
+      eventSourceUrl: metaCtx.eventSourceUrl,
     }),
   });
 
