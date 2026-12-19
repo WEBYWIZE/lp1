@@ -2140,7 +2140,7 @@ export function mountPayuRoutes(app: Express): void {
       res.redirect(
         303,
         safeRelativeRedirect(
-          `/?payu_txnid=${encodeURIComponent(txnid)}&payu_token=${encodeURIComponent(token)}`
+          `/thank-you?payu_txnid=${encodeURIComponent(txnid)}&payu_token=${encodeURIComponent(token)}`
         )
       );
       return;
@@ -2222,7 +2222,7 @@ export function mountPayuRoutes(app: Express): void {
           res.redirect(
             303,
             safeRelativeRedirect(
-              `/?payu_txnid=${encodeURIComponent(txnid)}&payu_token=${encodeURIComponent(token)}`
+              `/thank-you?payu_txnid=${encodeURIComponent(txnid)}&payu_token=${encodeURIComponent(token)}`
             )
           );
           return;
@@ -2242,7 +2242,7 @@ export function mountPayuRoutes(app: Express): void {
           res.redirect(
             303,
             safeRelativeRedirect(
-              `/?payu_txnid=${encodeURIComponent(txnid)}&payu_token=${encodeURIComponent(token)}`
+              `/thank-you?payu_txnid=${encodeURIComponent(txnid)}&payu_token=${encodeURIComponent(token)}`
             )
           );
           return;

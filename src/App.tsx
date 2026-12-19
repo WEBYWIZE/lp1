@@ -16,10 +16,43 @@ import { ScalyzeLogo } from './components/ScalyzeLogo';
 import { RegistrationCard } from './components/RegistrationCard';
 import { LandingSections } from './components/LandingSections';
 import { LiveBackground } from './components/LiveBackground';
+import { ThankYouPage } from './components/ThankYouPage';
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
+function isThankYouPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  const p = window.location.pathname.replace(/\/+$/, '');
+  return p === '/thank-you';
+}
+
 export default function App() {
+  const [route, setRoute] = useState<'landing' | 'thank-you'>(() =>
+    isThankYouPath() ? 'thank-you' : 'landing'
+  );
+  const [verifiedForThankYou, setVerifiedForThankYou] =
+    useState<PaidCandidateRecord | null>(null);
+
+  if (route === 'thank-you') {
+    return <ThankYouPage initialRegistration={verifiedForThankYou} />;
+  }
+
+  return (
+    <LandingPage
+      onVerifiedPayment={(reg) => {
+        setVerifiedForThankYou(reg);
+        window.history.replaceState({}, '', '/thank-you');
+        setRoute('thank-you');
+      }}
+    />
+  );
+}
+
+function LandingPage({
+  onVerifiedPayment,
+}: {
+  onVerifiedPayment: (reg: PaidCandidateRecord) => void;
+}) {
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const submittingRef = useRef(false);
   const handledTxRef = useRef<string | null>(null);
@@ -76,6 +109,10 @@ export default function App() {
         setPaymentError(
           'PayU payment did not succeed. Please retry with UPI, Card, or Netbanking.'
         );
+      } else if (payuErr === 'payment_pending') {
+        setPaymentError(
+          'Your payment is still pending confirmation with PayU. If money was deducted, please wait a moment and check again.'
+        );
       } else if (payuErr === 'verification_failed') {
         setPaymentError(
           'PayU payment could not be verified by the server. If money was deducted, it will be auto-refunded or contact support with your transaction ID.'
@@ -97,12 +134,6 @@ export default function App() {
         .then((result) => {
           if (result.status === 'verified_paid' && result.registration) {
             const reg = result.registration;
-            setActiveRegistration((prev) =>
-              prev && prev.txnid === reg.txnid ? prev : reg
-            );
-            setStatusMessage(
-              `PayU payment verified (₹${reg.amountInr}) — Welcome ${reg.name}!`
-            );
             if (reg.verified === true && reg.eventId) {
               trackVerifiedPurchase({
                 txnid: reg.txnid,
@@ -111,6 +142,7 @@ export default function App() {
                 currency: reg.currency,
               });
             }
+            onVerifiedPayment(reg);
           } else {
             setPaymentError(
               result.errorMessage ||
