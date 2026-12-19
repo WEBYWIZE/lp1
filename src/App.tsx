@@ -7,6 +7,10 @@ import {
   fetchVerifiedPayuTransaction,
   initiatePayuPayment,
 } from './lib/payuCheckout';
+import {
+  trackInitiateCheckout,
+  trackViewContent,
+} from './lib/metaPixel';
 import { ScalyzeLogo } from './components/ScalyzeLogo';
 import { RegistrationCard } from './components/RegistrationCard';
 import { LandingSections } from './components/LandingSections';
@@ -42,6 +46,13 @@ export default function App() {
     return () => {
       active = false;
     };
+  }, []);
+
+  // Track Meta Pixel ViewContent once when the landing page offer content loads
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('payu_txnid')) return;
+    trackViewContent();
   }, []);
 
   // Verify PayU return callback strictly against server-side signature & verify_payment API
@@ -139,6 +150,7 @@ export default function App() {
     setPaymentError(null);
     setStatusMessage(null);
     setPaymentPhase('redirecting');
+    trackInitiateCheckout();
 
     try {
       const { openedInNewTab } = await initiatePayuPayment(formData);
