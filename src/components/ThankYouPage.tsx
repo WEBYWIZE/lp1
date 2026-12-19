@@ -69,16 +69,20 @@ export function ThankYouPage({ initialRegistration = null }: ThankYouPageProps) 
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isDesignPreview, setIsDesignPreview] = useState(false);
 
   useEffect(() => {
     const previousTitle = document.title;
     if (phase === 'verified') {
-      document.title = 'Payment Successful — SCALYZE Registration Confirmed';
+      document.title =
+        import.meta.env.DEV && isDesignPreview
+          ? 'Thank You Page Design Preview — SCALYZE'
+          : 'Payment Successful — SCALYZE Registration Confirmed';
     }
     return () => {
       document.title = previousTitle;
     };
-  }, [phase]);
+  }, [phase, isDesignPreview]);
 
   useEffect(() => {
     if (handledRef.current) return;
@@ -102,6 +106,31 @@ export function ThankYouPage({ initialRegistration = null }: ThankYouPageProps) 
     }
 
     const params = new URLSearchParams(window.location.search);
+
+    // Strictly dev-only visual preview (dead-code eliminated in production builds).
+    // Never fires Meta Pixel Purchase, never calls Supabase/PayU, never persists state.
+    if (import.meta.env.DEV && params.get('preview') === '1') {
+      setIsDesignPreview(true);
+      setRegistration({
+        id: 'SCZPREVIEW000000',
+        txnid: 'SCZPREVIEW000000',
+        mihpayid: 'PREVIEW-ONLY',
+        paymentMode: 'UPI (Sample)',
+        amountInr: 27,
+        currency: 'INR',
+        name: 'Aarav Sharma',
+        email: 'sample@example.com',
+        phone: '9876543210',
+        hasLaptop: true,
+        programTitle: 'SCALYZE Hiring & Meta Ads + Claude AI Training',
+        accessUrl: 'https://portal.scalyze.in/intro-training',
+        paidAt: new Date().toISOString(),
+        verified: false,
+      });
+      setPhase('verified');
+      return;
+    }
+
     const urlTxnid = params.get('payu_txnid')?.trim() || '';
     const urlToken = params.get('payu_token')?.trim() || null;
 
@@ -269,6 +298,15 @@ export function ThankYouPage({ initialRegistration = null }: ThankYouPageProps) 
               transition={{ duration: 0.45, ease: EASE_OUT }}
               className="w-full max-w-[680px] rounded-[28px] bg-white border border-[#EAE2FF] shadow-[0_20px_56px_-14px_rgba(109,29,242,0.18)] p-6 sm:p-10"
             >
+              {import.meta.env.DEV && isDesignPreview && (
+                <div
+                  role="note"
+                  className="mb-6 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs font-medium text-amber-900 text-center"
+                >
+                  Design preview only — sample data shown. No payment was made and no tracking event fired. Disabled automatically in production builds.
+                </div>
+              )}
+
               <div className="text-center">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.85 }}
