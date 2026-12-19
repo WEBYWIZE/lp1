@@ -4,10 +4,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Check,
   CheckCircle2,
-  Copy,
-  ExternalLink,
   Loader2,
   ShieldCheck,
 } from 'lucide-react';
@@ -46,15 +43,6 @@ function clearSessionTxnid(): void {
   }
 }
 
-function isSafeHttpUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(raw);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
-
 interface ThankYouPageProps {
   initialRegistration?: PaidCandidateRecord | null;
 }
@@ -68,7 +56,6 @@ export function ThankYouPage({ initialRegistration = null }: ThankYouPageProps) 
     initialRegistration
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [isDesignPreview, setIsDesignPreview] = useState(false);
 
   useEffect(() => {
@@ -201,16 +188,6 @@ export function ThankYouPage({ initialRegistration = null }: ThankYouPageProps) 
       cancelled = true;
     };
   }, [initialRegistration]);
-
-  const handleCopyAccessLink = async (url: string) => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2500);
-    } catch {
-      // Clipboard blocked in restricted contexts
-    }
-  };
 
   const formattedPaidDate = registration?.paidAt
     ? new Date(registration.paidAt).toLocaleString('en-IN', {
@@ -400,46 +377,20 @@ export function ThankYouPage({ initialRegistration = null }: ThankYouPageProps) 
                 </div>
               </dl>
 
-              {isSafeHttpUrl(registration.accessUrl) && (
-                <div className="mt-8 pt-6 border-t border-[#EAE2FF]">
-                  <div className="text-sm font-bold text-[#121224]">
-                    Intro Training &amp; Interview Portal
-                  </div>
-                  <p className="mt-1 text-xs sm:text-sm text-slate-600">
-                    Open your portal now or copy the link to save it for later.
+              <div className="mt-8 pt-6 border-t border-[#EAE2FF]">
+                <div className="rounded-2xl bg-[#FAF8FF] border border-[#EAE2FF] p-5 sm:p-6 text-center">
+                  <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#121224]">
+                    Our Team Will Connect With You Soon
+                  </h2>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-[46ch] mx-auto">
+                    Thank you for registering. We have received your verified
+                    payment and contact details. Our team will reach out to you
+                    shortly on your registered WhatsApp number and email address
+                    with the next steps. Please keep patience and stay active on
+                    your provided contact details.
                   </p>
-
-                  <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <a
-                      href={registration.accessUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8D41FF] via-[#7525F2] to-[#6113DF] hover:brightness-105 text-white font-bold text-[15px] px-6 py-3 shadow-[0_14px_30px_-8px_rgba(109,29,242,0.52)] transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D1DF2]"
-                    >
-                      <span>Open Training Portal</span>
-                      <ExternalLink className="h-4 w-4 shrink-0" />
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => handleCopyAccessLink(registration.accessUrl)}
-                      className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F6F5FA] hover:bg-[#EFE8FF] border border-[#DED5F5] text-sm font-semibold text-[#6D1DF2] px-5 py-3 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D1DF2]"
-                    >
-                      {copiedLink ? (
-                        <>
-                          <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-                          <span>Link Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-4 w-4 shrink-0" />
-                          <span>Copy Link</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
                 </div>
-              )}
+              </div>
 
               <div className="mt-8 pt-6 border-t border-[#EAE2FF]">
                 <h2 className="text-sm font-bold text-[#121224]">
@@ -448,21 +399,21 @@ export function ThankYouPage({ initialRegistration = null }: ThankYouPageProps) 
                 <ol className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                   <li>
                     <span className="block font-semibold text-[#121224]">
-                      01. Keep your laptop ready
+                      01. Payment confirmed
                     </span>
-                    You will practice Meta Ads + Claude AI workflows hands-on.
+                    Your ₹27 registration is verified and saved safely with us.
                   </li>
                   <li>
                     <span className="block font-semibold text-[#121224]">
-                      02. Join the intro training
+                      02. Watch for our message
                     </span>
-                    Use the portal link above to access your session details.
+                    Our team will connect with you via WhatsApp and email soon.
                   </li>
                   <li>
                     <span className="block font-semibold text-[#121224]">
-                      03. Interview &amp; projects
+                      03. Keep your laptop ready
                     </span>
-                    Complete the session to qualify for real SCALYZE client projects.
+                    Stay prepared for your Meta Ads + Claude AI onboarding.
                   </li>
                 </ol>
               </div>
